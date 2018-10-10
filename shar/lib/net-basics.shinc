@@ -1,0 +1,101 @@
+#!/bin/false -meant2bSourced
+
+# ====================================================================
+# Copyright (c) 2012 Tom Rodman <Rodman.T.S@gmail.com>
+# --------------------------------------------------------------------
+
+# == Software License ==
+# This file is part of uqjau.
+#
+# uqjau is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# uqjau is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with uqjau.  If not, see <http://www.gnu.org/licenses/>.
+# ---
+
+get_dotcom_soa()
+{
+: -------------------------------------------------------------------- 
+: Synopsis: DNS lookup SOA for 'com.'  Failure suggests Internet down.
+: -------------------------------------------------------------------- 
+  (
+  set -eu
+  set -- $(dig com. soa +short +time=5)
+  echo $1
+  )
+}
+
+get_ref_Internet_IP()
+{
+  (
+  set -eu
+  dotcom_soa=$(get_dotcom_soa)
+  dig $dotcom_soa +short +time=5
+  )
+}
+
+get_local_IP_for_Internet_cygwin()
+{
+  ( 
+  set -eu
+  set -- OOPS
+  set -- $(netstat -rn|awk '/^ *0.0.0.0 / {print $(NF-1);}' )
+
+  # TBD add regex shell check
+  echo $1
+  )
+}
+
+get_local_IP_for_Internet_linux()
+{
+  (
+  set -eu
+  ref_Internet_IP=$(get_ref_Internet_IP)
+  set -- $(/sbin/ip route get to $ref_Internet_IP)
+  if [[ $6 = src ]]; then
+    echo $7
+  else
+    return 1
+  fi
+  )
+}
+
+# OSTYPE=cygwin
+
+get_local_IP_for_Internet()
+{
+  case $OSTYPE in
+    cygwin)
+      get_local_IP_for_Internet_cygwin
+    ;;
+    *)
+      get_local_IP_for_Internet_linux
+    ;;
+  esac
+}
+
+## from here on untested
+get_local_interface_to_default_route()
+{
+  /sbin/ip -f inet route |awk '/^default .* dev / { print $NF; }'
+}
+
+#get_local_interface_to_default_route
+
+
+
+#  # 13:02:45 Sat 120512 0j 4 20546 /var/home/rodmant/Mail
+#  # odin root # ip -f inet route
+#  10.164.123.0/24 dev eth0  proto kernel  scope link  src 10.164.123.198
+#  169.254.0.0/16 dev eth0  scope link
+#  default via 10.164.123.219 dev eth0
+#  
+#  

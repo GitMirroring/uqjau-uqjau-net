@@ -1,0 +1,53 @@
+#!/bin/env sh
+
+# --------------------------------------------------------------------
+# Synopsis: echo Internet FQDN for current host, per DNS PTR lookup
+# --------------------------------------------------------------------
+# Notes: sendmail may determine this FQDN during the 'helo'
+# --------------------------------------------------------------------
+# Usage: $ourname
+# --------------------------------------------------------------------
+# Options: none
+# --------------------------------------------------------------------
+# Files: Iip
+# --------------------------------------------------------------------
+# Rating: tone: handy CLI tool, script-support tool used: yes stable: y TBDs: y noteworthy: somewhat
+# --------------------------------------------------------------------
+
+# ====================================================================
+# Copyright (c) 2013 _Tom_Rodman_email
+# --------------------------------------------------------------------
+
+# == Software License ==
+# This file is part of uqjau.
+#
+# uqjau is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# uqjau is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with uqjau.  If not, see <http://www.gnu.org/licenses/>.
+# ---
+
+
+set -eu
+ourInternetIP=$(Iip)
+  # lookup IP addr of NIC that routes to Internet, ( flaw: assumes exactly one such route )
+
+if [[ -n $ourInternetIP ]];then
+  out=$(dig -x $ourInternetIP +short)
+  if [[ -n $out ]];then
+    echo $out
+    exit 0
+  else
+    exit 1
+  fi
+else
+  exit 1
+fi
